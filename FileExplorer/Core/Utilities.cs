@@ -21,6 +21,8 @@ using NaturalSort.Extension;
 using NLog;
 using Vanara.PInvoke;
 using Vanara.Windows.Shell;
+using static Vanara.PInvoke.Gdi32;
+using static Vanara.PInvoke.Ole32;
 using static Vanara.Windows.Shell.ShellFileOperations;
 
 namespace FileExplorer.Core
@@ -35,7 +37,9 @@ namespace FileExplorer.Core
 
         public static readonly string AppPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "FileExplorer.exe");
 
-        public static void OpenFile(String file)
+        public static readonly string[] AllMediaProperties = ["Width", "Height", "Duration", "FrameRate", "AudioBitrate", "AudioChannels", "AudioSampleRate", "Album", "Title", "Genre", "AlbumArtists", "ContributingArtists", "Composers", "Year", "Track", "Picture"];
+
+		public static void OpenFile(String file)
         {
             try
             {
@@ -93,7 +97,7 @@ namespace FileExplorer.Core
             }
         }
 
-        public static void ShowMessage(Exception ex)
+		public static void ShowMessage(Exception ex)
         {
             ThemedMessageBox.Show(Properties.Resources.ApplicationError, String.Format("{0}: {1}", ex.GetType(), ex.Message), 
                 MessageBoxButton.OK, MessageBoxImage.Error);
@@ -118,6 +122,124 @@ namespace FileExplorer.Core
         {
             File.SetLastAccessTime(path, dateTime);
         }
+
+        public static Dictionary<string, object> GetMediaFileProperties(string filePath, MediaType mediaType, IEnumerable<string> properties = null)
+        {
+            if (properties == null)
+                properties = AllMediaProperties;
+
+			Dictionary<string, object> mediaProperties = new Dictionary<string, object>();
+            foreach (string property in properties)
+                mediaProperties.Add(property, null);
+
+			using (ShellItem shellItem = new ShellItem(filePath))
+            {
+                foreach (string property in properties)
+                {
+                    switch (property)
+                    {
+                        case "Width":
+                            if (mediaType.HasFlag(MediaType.Image) && shellItem.Properties.TryGetValue(PROPERTYKEY.System.Image.HorizontalSize, out uint horizontalSize))
+                                mediaProperties[property] = horizontalSize;
+                            else if (mediaType.HasFlag(MediaType.Video) && shellItem.Properties.TryGetValue(PROPERTYKEY.System.Video.FrameWidth, out uint frameWidth))
+                                mediaProperties[property] = frameWidth;
+							break;
+
+						case "Height":
+							if (mediaType.HasFlag(MediaType.Image) && shellItem.Properties.TryGetValue(PROPERTYKEY.System.Image.VerticalSize, out uint verticalSize))
+								mediaProperties[property] = verticalSize;
+							else if (mediaType.HasFlag(MediaType.Video) && shellItem.Properties.TryGetValue(PROPERTYKEY.System.Video.FrameHeight, out uint frameHeight))
+								mediaProperties[property] = frameHeight;
+							break;
+
+						case "Duration":
+							if (mediaType.HasFlag(MediaType.Audio) || mediaType.HasFlag(MediaType.Video))
+							{
+								if (shellItem.Properties.TryGetValue(PROPERTYKEY.System.Media.Duration, out ulong duration))
+									mediaProperties[property] = TimeSpan.FromTicks((long)duration);
+							}
+							break;
+
+						case "FrameRate":
+							if (mediaType.HasFlag(MediaType.Video) && shellItem.Properties.TryGetValue(PROPERTYKEY.System.Video.FrameRate, out uint frameRate))
+								mediaProperties[property] = frameRate;
+							break;
+
+						case "AudioBitrate":
+							if (mediaType.HasFlag(MediaType.Audio) && shellItem.Properties.TryGetValue(PROPERTYKEY.System.Audio.EncodingBitrate, out uint encodingBitrate))
+								mediaProperties[property] = encodingBitrate / 1000;
+                            break;
+
+						case "AudioChannels":
+							if (mediaType.HasFlag(MediaType.Audio) && shellItem.Properties.TryGetValue(PROPERTYKEY.System.Audio.ChannelCount, out uint channelCount))
+								mediaProperties[property] = channelCount;
+                            break;
+
+						case "AudioSampleRate":
+							if (mediaType.HasFlag(MediaType.Audio) && shellItem.Properties.TryGetValue(PROPERTYKEY.System.Audio.SampleRate, out uint sampleRate))
+								mediaProperties[property] = sampleRate;
+							break;
+
+						case "Album":
+							if (mediaType.HasFlag(MediaType.Audio) && shellItem.Properties.TryGetValue(PROPERTYKEY.System.Music.AlbumTitle, out string albumTitle))
+								mediaProperties[property] = albumTitle;
+							break;
+
+						case "Title":
+							if (mediaType.HasFlag(MediaType.Audio) && shellItem.Properties.TryGetValue(PROPERTYKEY.System.Title, out string title))
+								mediaProperties[property] = title;
+							break;
+
+						case "Genre":
+							if (mediaType.HasFlag(MediaType.Audio) && shellItem.Properties.TryGetValue(PROPERTYKEY.System.Music.Genre, out string[] genre))
+								mediaProperties[property] = genre.Join(", ");
+							break;
+
+						case "AlbumArtists":
+							if (mediaType.HasFlag(MediaType.Audio) && shellItem.Properties.TryGetValue(PROPERTYKEY.System.Music.AlbumArtist, out string albumArtist))
+								mediaProperties[property] = albumArtist;
+							break;
+
+						case "ContributingArtists":
+							if (mediaType.HasFlag(MediaType.Audio) && shellItem.Properties.TryGetValue(PROPERTYKEY.System.Music.Artist, out string[] artist))
+								mediaProperties[property] = artist.Join(", ");
+							break;
+
+						case "Composers":
+							if (mediaType.HasFlag(MediaType.Audio) && shellItem.Properties.TryGetValue(PROPERTYKEY.System.Music.Composer, out string[] composer))
+								mediaProperties[property] = composer.Join(", ");
+							break;
+
+						case "Year":
+							if (mediaType.HasFlag(MediaType.Audio) && shellItem.Properties.TryGetValue(PROPERTYKEY.System.Media.Year, out uint year))
+								mediaProperties[property] = year;
+							break;
+
+						case "Track":
+							if (mediaType.HasFlag(MediaType.Audio) && shellItem.Properties.TryGetValue(PROPERTYKEY.System.Music.TrackNumber, out uint trackNumber))
+								mediaProperties[property] = trackNumber;
+							break;
+
+                        case "Picture":
+							if (mediaType.HasFlag(MediaType.Audio))
+                            {
+								using (SafeHBITMAP safeBitmap = shellItem.GetImage(new SIZE(300, 300), ShellItemGetImageOptions.ThumbnailOnly | ShellItemGetImageOptions.BiggerSizeOk))
+                                {
+									if (safeBitmap != SafeHBITMAP.Null)
+                                    {
+                                        ImageSource imageSource = safeBitmap.ToBitmapSource();
+                                        imageSource.Freeze();
+										mediaProperties[property] = imageSource;
+									}
+								}
+							}							
+							break;
+					}
+                }
+            }
+
+            return mediaProperties;
+        }        
 
         public static bool CreateFolder(String path, String name)
         {
@@ -505,7 +627,35 @@ namespace FileExplorer.Core
         }
     }
 
-    public class Journal
+	public class StaTaskRunner
+	{
+		public static Task<T> RunAsync<T>(Func<T> function, bool setException = false)
+		{
+			var tcs = new TaskCompletionSource<T>();
+
+			var thread = new Thread(() =>
+			{
+				try
+				{
+					T result = function();
+					tcs.SetResult(result);
+				}
+				catch (Exception ex)
+				{
+                    if (setException)
+					    tcs.SetException(ex);
+				}
+			});
+
+			thread.SetApartmentState(ApartmentState.STA);
+			thread.IsBackground = true;
+			thread.Start();
+
+			return tcs.Task;
+		}
+	}
+
+	public class Journal
     {
         public static void WriteLog(string message, bool fatal = false)
         {

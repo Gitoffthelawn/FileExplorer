@@ -1060,6 +1060,15 @@ namespace FileExplorer.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Frame Rate.
+        /// </summary>
+        public static string FrameRate {
+            get {
+                return ResourceManager.GetString("FrameRate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Image/Video Width.
         /// </summary>
         public static string FrameWidth {
@@ -2483,15 +2492,6 @@ namespace FileExplorer.Properties {
         public static string Track {
             get {
                 return ResourceManager.GetString("Track", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Track Count.
-        /// </summary>
-        public static string TrackCount {
-            get {
-                return ResourceManager.GetString("TrackCount", resourceCulture);
             }
         }
         

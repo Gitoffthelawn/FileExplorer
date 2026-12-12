@@ -131,7 +131,7 @@
 			</Image>
 			<Grid Visibility="{Binding Opened, Converter={dxmvvm:BooleanToVisibilityConverter}}">
 				<MediaElement Visibility="{Binding UseDirectShow, Source={x:Static settings:VideoPreviewSettings.Default}, Converter={dxmvvm:BooleanToVisibilityConverter Inverse=True}}"
-                          Volume="{Binding Volume}" IsMuted="{Binding IsMuted}" MediaFailed="OnMediaFailed">
+							  Volume="{Binding Volume}" IsMuted="{Binding IsMuted}" MediaFailed="OnMediaFailed">
 					<dxmvvm:Interaction.Behaviors>
 						<dxmvvm:UIObjectService x:Name="DefaultVideoPlayerService" />
 						<dxmvvm:EventToCommand EventName="MediaOpened" Command="{Binding MediaOpenedCommand}" />
@@ -139,8 +139,8 @@
 					</dxmvvm:Interaction.Behaviors>
 				</MediaElement>
 				<mediakit:MediaUriElement Visibility="{Binding UseDirectShow, Source={x:Static settings:VideoPreviewSettings.Default}, Converter={dxmvvm:BooleanToVisibilityConverter}}"
-                                      Volume="{Binding Volume, Mode=TwoWay}" MediaPosition="{Binding Position, Mode=TwoWay, Converter={converters:LongToDoubleConverter}}"
-                                      MediaFailed="OnMediaFailed" UnloadedBehavior="Stop">
+										  Volume="{Binding Volume, Mode=TwoWay}" MediaPosition="{Binding Position, Mode=TwoWay, Converter={converters:LongToDoubleConverter}}"
+										  MediaFailed="OnMediaFailed" UnloadedBehavior="Stop">
 					<dxmvvm:Interaction.Behaviors>
 						<dxmvvm:UIObjectService x:Name="DirectShowVideoPlayerService" />
 						<dxmvvm:EventToCommand EventName="MediaOpened" Command="{Binding MediaOpenedCommand}" />

@@ -22,29 +22,41 @@ namespace FileExplorer.Controls
             CustomUnboundColumnData += (s, e) =>
             {
                 if (e.IsGetData && e.Column.FieldName == "RowNumber")
-                    e.Value = e.Source.GetRowHandleByListIndex(e.ListSourceRowIndex) + 1;
-                else if (e.Column.FieldName == "NewName")
                 {
-                    FileModel fileModel = GetRowByListIndex(e.ListSourceRowIndex) as FileModel;
-                    if (fileModel != null)
-                    {
-                        if (e.IsSetData)
-                        {
-                            if (!ManuallyEditedRowIndexList.Contains(e.ListSourceRowIndex))
-                                ManuallyEditedRowIndexList.Add(e.ListSourceRowIndex);
+					e.Value = e.Source.GetRowHandleByListIndex(e.ListSourceRowIndex) + 1;
+                    return;
+				}
 
-                            fileModel.Tag = e.Value;
-                        }
-                        else if (e.IsGetData)
-                        {
-                            if (ManuallyEditedRowIndexList.Contains(e.ListSourceRowIndex))
-                                e.Value = fileModel.Tag;
-                            else
-                                fileModel.Tag = e.Value;
-                        }
+				FileModel fileModel = GetRowByListIndex(e.ListSourceRowIndex) as FileModel;
+                if (fileModel == null)
+                    return;
+
+				if (e.Column.FieldName == "NewName")
+                {
+					if (e.IsSetData)
+					{
+						if (!ManuallyEditedRowIndexList.Contains(e.ListSourceRowIndex))
+							ManuallyEditedRowIndexList.Add(e.ListSourceRowIndex);
+
+						fileModel.Tag = e.Value;
+					}
+					else if (e.IsGetData)
+					{
+						if (ManuallyEditedRowIndexList.Contains(e.ListSourceRowIndex))
+							e.Value = fileModel.Tag;
+						else
+							fileModel.Tag = e.Value;
+					}
+				}
+				else if (e.IsGetData && fileModel.IsMedia && fileModel.MediaProperties is IDictionary<string, object> properties)
+                {
+                    if (properties.ContainsKey(e.Column.FieldName))
+                    {
+                        object value = properties[e.Column.FieldName];
+                        e.Value = value is TimeSpan timeSpan ? timeSpan.ToString(@"hh\.mm\.ss") : value;
                     }
-                }
-            };
+				}
+			};
         }
 
         private void OnValidate(object sender, GridCellValidationEventArgs e)

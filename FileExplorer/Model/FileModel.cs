@@ -20,7 +20,6 @@ using FileExplorer.Persistence;
 using FileExplorer.Properties;
 using MahApps.Metro.IconPacks;
 using MimeTypes;
-using TagLib;
 using Vanara.Extensions;
 using Vanara.Windows.Shell;
 using static Vanara.PInvoke.Ole32;
@@ -153,131 +152,36 @@ namespace FileExplorer.Model
 
 		#region MediaInfo
 
-        public dynamic MediaInfo
+		public dynamic MediaProperties
         {
             get
             {
-                if (!SupportedMimeType)
-                    return MediaProperties;
-
-                if (mediaInfo == null)
+                if (IsMedia && propertyTask == null)
                 {
-					mediaInfo = NotifyTask.Create(ReadMediaInfo);
-					mediaInfo.PropertyChanged += (s, e) =>
-					{
-						if (e.PropertyName == nameof(NotifyTask.IsCompleted) && mediaInfo.IsCompleted)
+					mediaProperties = new ExpandoObject();
+                    foreach (string property in Utilities.AllMediaProperties)
+                        mediaProperties[property] = null;
+
+					MediaType mediaType = IsImage ? MediaType.Image : MediaType.Audio | MediaType.Video;
+                    propertyTask = NotifyTask.Create(StaTaskRunner.RunAsync(() => Utilities.GetMediaFileProperties(FullPath, mediaType)));
+                    propertyTask.PropertyChanged += (s, e) =>
+                    {
+						if (e.PropertyName == nameof(NotifyTask.IsCompleted) && propertyTask.IsCompleted)
 						{
-                            if (mediaInfo.Result?.Properties == null)
+							foreach (var keyValuePair in propertyTask.Result)
                             {
-                                IsImage = false;
-                                IsVideo = false;
-                                IsAudio = false;
-                            }
-
-							if (IsImage && mediaInfo.Result.Properties.MediaTypes.HasFlag(MediaTypes.Photo))
-                            {
-								Width = mediaInfo.Result.Properties.PhotoWidth;
-                                Height = mediaInfo.Result.Properties.PhotoHeight;
-							}
-							
-                            if (IsVideo && mediaInfo.Result.Properties.MediaTypes.HasFlag(MediaTypes.Video))
-                            {
-								Width = mediaInfo.Result.Properties.VideoWidth;
-								Height = mediaInfo.Result.Properties.VideoHeight;
-								Duration = mediaInfo.Result.Properties.Duration;
-							}
-
-							if (IsAudio && mediaInfo.Result.Properties.MediaTypes.HasFlag(MediaTypes.Audio))
-                            {
-                                Duration = mediaInfo.Result.Properties.Duration;
-								AudioBitrate = mediaInfo.Result.Properties.AudioBitrate;
-								AudioChannels = mediaInfo.Result.Properties.AudioChannels;
-								AudioSampleRate = mediaInfo.Result.Properties.AudioSampleRate;
-							}
-
-                            if (IsAudio && mediaInfo.Result.Tag != null)
-                            {
-								Album = mediaInfo.Result.Tag.Album;
-								Title = mediaInfo.Result.Tag.Title;
-								Genre = mediaInfo.Result.Tag.JoinedGenres;
-								AlbumArtists = mediaInfo.Result.Tag.JoinedAlbumArtists;
-								ContributingArtists = mediaInfo.Result.Tag.JoinedPerformers;
-								Composers = mediaInfo.Result.Tag.JoinedComposers;
-                                Year = mediaInfo.Result.Tag.Year > 0 ? mediaInfo.Result.Tag.Year : null;
-								Track = mediaInfo.Result.Tag.Track > 0 ? mediaInfo.Result.Tag.Track : null;
-								TrackCount = mediaInfo.Result.Tag.TrackCount > 0 ? mediaInfo.Result.Tag.TrackCount : null;
-								Picture = mediaInfo.Result.Tag.Pictures?.Length > 0 ? mediaInfo.Result.Tag.Pictures[0].Data.Data : null;
+								mediaProperties[keyValuePair.Key] = keyValuePair.Value;
+                                RaisePropertyChanged(new PropertyChangedEventArgs(keyValuePair.Key));
 							}
 						}
 					};
 				}
 
-				if (mediaInfo.IsFaulted)
-                {
-                    IsImage = false;
-                    IsVideo = false;
-                    IsAudio= false;
-				}
-
-                return MediaProperties;
-			}
-        }
-		private NotifyTask<TagLib.File> mediaInfo;
-
-        public int? Width { get => MediaInfo != null ? MediaProperties.Width : null; set => MediaProperties.Width = value; }
-
-		public int? Height { get =>  MediaInfo != null ? MediaProperties.Height : null; set => MediaProperties.Height = value; }
-
-		public TimeSpan? Duration { get => MediaInfo != null ? MediaProperties.Duration : null; set => MediaProperties.Duration = value; }
-
-		public int? AudioBitrate { get => MediaInfo != null ? MediaProperties.AudioBitrate : null; set => MediaProperties.AudioBitrate = value; }
-
-		public int? AudioChannels { get => MediaInfo != null ? MediaProperties.AudioChannels : null; set => MediaProperties.AudioChannels = value; }
-
-		public int? AudioSampleRate { get => MediaInfo != null ? MediaProperties.AudioSampleRate : null; set => MediaProperties.AudioSampleRate = value; }
-
-		public string Album { get => MediaInfo != null ? MediaProperties.Album : null; set => MediaProperties.Album = value; }
-
-		public string Title { get => MediaInfo != null ? MediaProperties.Title : null; set => MediaProperties.Title = value; }
-
-		public string Genre { get => MediaInfo != null ? MediaProperties.Genre : null; set => MediaProperties.Genre = value; }
-
-		public string AlbumArtists { get => MediaInfo != null ? MediaProperties.AlbumArtists : null; set => MediaProperties.AlbumArtists = value; }
-
-		public string ContributingArtists { get => MediaInfo != null ? MediaProperties.ContributingArtists : null; set => MediaProperties.ContributingArtists = value; }
-
-		public string Composers { get => MediaInfo != null ? MediaProperties.Composers : null; set => MediaProperties.Composers = value; }
-
-		public uint? Year { get => MediaInfo != null ? MediaProperties.Year : null; set => MediaProperties.Year = value; }
-
-		public uint? Track { get => MediaInfo != null ? MediaProperties.Track : null; set => MediaProperties.Track = value; }
-
-		public uint? TrackCount { get => MediaInfo != null ? MediaProperties.TrackCount : null; set => MediaProperties.TrackCount = value; }
-
-		public byte[] Picture { get => MediaInfo != null ? MediaProperties.Picture : null; set => MediaProperties.Picture = value; }
-
-		public dynamic MediaProperties { get; private set; } = new ExpandoObject();
-
-		private async Task<TagLib.File> ReadMediaInfo()
-        {
-            try
-            {
-				if (IsMedia)
-                {
-					TagLib.File file = await Task.Run(() => TagLib.File.Create(FullPath));
-                    if (file?.Properties != null)
-                        return file;
-				}
-
-                return null;
-			}
-            catch (Exception)
-            {
-                return null;
+                return mediaProperties;
             }
         }
-
-        private bool SupportedMimeType;
+        private NotifyTask<Dictionary<string, object>> propertyTask;
+        private IDictionary<string, object> mediaProperties;
 
 		#endregion
 
@@ -566,24 +470,6 @@ namespace FileExplorer.Model
 
         protected FileModel()
         {
-			MediaProperties.Width = null;
-			MediaProperties.Height = null;
-			MediaProperties.Duration = null;
-			MediaProperties.AudioBitrate = null;
-			MediaProperties.AudioChannels = null;
-			MediaProperties.AudioSampleRate = null;
-			MediaProperties.Album = null;
-			MediaProperties.Title = null;
-			MediaProperties.Genre = null;
-			MediaProperties.AlbumArtists = null;
-			MediaProperties.ContributingArtists = null;
-			MediaProperties.Composers = null;
-			MediaProperties.Year = null;
-			MediaProperties.Track = null;
-			MediaProperties.TrackCount = null;
-			MediaProperties.Picture = null;
-
-			((INotifyPropertyChanged)MediaProperties).PropertyChanged += (s, e) => { RaisePropertyChanged(new PropertyChangedEventArgs(e.PropertyName)); };
 		}
 
         protected void Initialize(FileSystemInfo fileSystemInfo, FileModel parentModel = null)
@@ -635,9 +521,6 @@ namespace FileExplorer.Model
                 IsImage = MimeType?.StartsWith("image") == true;
                 IsVideo = MimeType?.StartsWith("video") == true;
                 IsAudio = MimeType?.StartsWith("audio") == true;
-
-				if (FileTypes.AvailableTypes.ContainsKey(MimeType) || IsMedia)
-                    SupportedMimeType = true;
 
                 if (Extension.OrdinalEndsWith(".lnk"))
                 {
@@ -763,7 +646,6 @@ namespace FileExplorer.Model
             IsImage = MimeType?.StartsWith("image") == true;
             IsVideo = MimeType?.StartsWith("video") == true;
             IsAudio = MimeType?.StartsWith("audio") == true;
-            mediaInfo = null;
         }
 
         protected void ChangeExtension(string newExtension)
@@ -785,7 +667,6 @@ namespace FileExplorer.Model
             IsImage = MimeType?.StartsWith("image") == true;
             IsVideo = MimeType?.StartsWith("video") == true;
             IsAudio = MimeType?.StartsWith("audio") == true;
-            mediaInfo = null;
         }
 
 		#endregion

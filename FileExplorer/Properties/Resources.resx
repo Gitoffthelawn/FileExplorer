@@ -809,8 +809,8 @@ When scrolling, the blur effect is shown while files and folders are loading in 
   <data name="Track" xml:space="preserve">
     <value>Track</value>
   </data>
-  <data name="TrackCount" xml:space="preserve">
-    <value>Track Count</value>
+  <data name="FrameRate" xml:space="preserve">
+    <value>Frame Rate</value>
   </data>
   <data name="Width" xml:space="preserve">
     <value>Width</value>

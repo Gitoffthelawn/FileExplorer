@@ -8,7 +8,7 @@
                     xmlns:settings="clr-namespace:FileExplorer.Properties">
 
     <dxlc:LayoutGroup Orientation="Vertical" VerticalAlignment="Center" Visibility="{Binding Converter={common:ObjectToVisibilityConverter}}">
-        <TextBlock FontSize="16" TextTrimming="CharacterEllipsis" Text="{Binding Name}" ToolTip="{Binding FullName}" />
+        <TextBlock FontSize="16" FontWeight="Medium" TextTrimming="CharacterEllipsis" Text="{Binding Name}" ToolTip="{Binding FullName}" />
         <TextBlock Text="{Binding Description}" />
         <StackPanel Orientation="Horizontal">
             <TextBlock Visibility="{Binding IsDrive, Converter={dxmvvm:BooleanToVisibilityConverter}}">
@@ -30,9 +30,9 @@
                             <MultiDataTrigger>
                                 <MultiDataTrigger.Conditions>
                                     <Condition Binding="{Binding IsAudio}" Value="True" />
-                                    <Condition Binding="{Binding Picture, Converter={dxmvvm:ObjectToBooleanConverter}}" Value="True" />
+									<Condition Binding="{Binding MediaProperties.Picture, Converter={dxmvvm:ObjectToBooleanConverter}}" Value="True" />
                                 </MultiDataTrigger.Conditions>
-                                <Setter Property="Source" Value="{Binding Picture}" />
+								<Setter Property="Source" Value="{Binding MediaProperties.Picture}" />
                             </MultiDataTrigger>
                         </Style.Triggers>
                     </Style>
@@ -65,10 +65,10 @@
                 </dxlc:LayoutGroup.Visibility>
                 <dxlc:GroupSeparator />
                 <dxlc:LayoutItem Label="{Binding Width, Source={StaticResource ResourceProvider}}">
-                    <dxe:TextEdit EditValue="{Binding Width, Mode=OneWay}" />
+					<dxe:TextEdit EditValue="{Binding MediaProperties.Width, Mode=OneWay}" />
                 </dxlc:LayoutItem>
                 <dxlc:LayoutItem Label="{Binding Height, Source={StaticResource ResourceProvider}}">
-                    <dxe:TextEdit EditValue="{Binding Height, Mode=OneWay}" />
+					<dxe:TextEdit EditValue="{Binding MediaProperties.Height, Mode=OneWay}" />
                 </dxlc:LayoutItem>
             </dxlc:LayoutGroup>
             <dxlc:LayoutGroup Orientation="Vertical">
@@ -80,48 +80,48 @@
                 </dxlc:LayoutGroup.Visibility>
                 <dxlc:GroupSeparator />
                 <dxlc:LayoutItem Label="{Binding Duration, Source={StaticResource ResourceProvider}}">
-                    <dxe:TextEdit EditValue="{Binding Duration, Mode=OneWay}" DisplayFormatString="{}{0:hh\:mm\:ss}" />
+					<dxe:TextEdit EditValue="{Binding MediaProperties.Duration, Mode=OneWay}" DisplayFormatString="{}{0:hh\:mm\:ss}" />
                 </dxlc:LayoutItem>
-                <dxlc:LayoutItem Label="{Binding AudioBitrate, Source={StaticResource ResourceProvider}}">
-                    <dxe:TextEdit EditValue="{Binding AudioBitrate, Mode=OneWay}" DisplayFormatString="{}{0} kbps" />
+				<dxlc:LayoutItem Label="{Binding FrameRate, Source={StaticResource ResourceProvider}}" Visibility="{Binding IsVideo, Converter={dxmvvm:BooleanToVisibilityConverter}}">
+					<dxe:TextEdit EditValue="{Binding MediaProperties.FrameRate, Mode=OneWay}" DisplayFormatString="{}{0:N0}" />
+				</dxlc:LayoutItem>
+				<dxlc:LayoutItem Label="{Binding AudioBitrate, Source={StaticResource ResourceProvider}}">
+					<dxe:TextEdit EditValue="{Binding MediaProperties.AudioBitrate, Mode=OneWay}" DisplayFormatString="{}{0} kbps" />
                 </dxlc:LayoutItem>
                 <dxlc:LayoutItem Label="{Binding AudioChannels, Source={StaticResource ResourceProvider}}">
-                    <dxe:TextEdit EditValue="{Binding AudioChannels, Mode=OneWay}" />
+					<dxe:TextEdit EditValue="{Binding MediaProperties.AudioChannels, Mode=OneWay}" />
                 </dxlc:LayoutItem>
                 <dxlc:LayoutItem Label="{Binding AudioSampleRate, Source={StaticResource ResourceProvider}}">
-                    <dxe:TextEdit EditValue="{Binding AudioSampleRate, Mode=OneWay}" DisplayFormatString="{}{0:N0} Hz" />
+					<dxe:TextEdit EditValue="{Binding MediaProperties.AudioSampleRate, Mode=OneWay}" DisplayFormatString="{}{0:N0} Hz" />
                 </dxlc:LayoutItem>
             </dxlc:LayoutGroup>
             <dxlc:LayoutGroup Orientation="Vertical" Visibility="{Binding IsAudio, Converter={dxmvvm:BooleanToVisibilityConverter}}">
                 <dxlc:GroupSeparator />
-                <dxlc:LayoutItem Label="{Binding Album, Source={StaticResource ResourceProvider}}">
-                    <dxe:TextEdit EditValue="{Binding Album, Mode=OneWay}" />
+				<dxlc:LayoutItem Label="{Binding Album, Source={StaticResource ResourceProvider}}">
+					<dxe:TextEdit EditValue="{Binding MediaProperties.Album, Mode=OneWay}" />
                 </dxlc:LayoutItem>
-                <dxlc:LayoutItem Label="{Binding Title, Source={StaticResource ResourceProvider}}">
-                    <dxe:TextEdit EditValue="{Binding Title, Mode=OneWay}" />
+				<dxlc:LayoutItem Label="{Binding Title, Source={StaticResource ResourceProvider}}">
+					<dxe:TextEdit EditValue="{Binding MediaProperties.Title, Mode=OneWay}" />
                 </dxlc:LayoutItem>
-                <dxlc:LayoutItem Label="{Binding Genre, Source={StaticResource ResourceProvider}}">
-                    <dxe:TextEdit EditValue="{Binding Genre, Mode=OneWay}" />
+				<dxlc:LayoutItem Label="{Binding Genre, Source={StaticResource ResourceProvider}}">
+					<dxe:TextEdit EditValue="{Binding MediaProperties.Genre, Mode=OneWay}" />
                 </dxlc:LayoutItem>
-                <dxlc:LayoutItem Label="{Binding AlbumArtists, Source={StaticResource ResourceProvider}}">
-                    <dxe:TextEdit EditValue="{Binding AlbumArtists, Mode=OneWay}" />
+				<dxlc:LayoutItem Label="{Binding AlbumArtists, Source={StaticResource ResourceProvider}}">
+					<dxe:TextEdit EditValue="{Binding MediaProperties.AlbumArtists, Mode=OneWay}" />
                 </dxlc:LayoutItem>
-                <dxlc:LayoutItem Label="{Binding ContributingArtists, Source={StaticResource ResourceProvider}}">
-                    <dxe:TextEdit EditValue="{Binding ContributingArtists, Mode=OneWay}" />
+				<dxlc:LayoutItem Label="{Binding ContributingArtists, Source={StaticResource ResourceProvider}}">
+					<dxe:TextEdit EditValue="{Binding MediaProperties.ContributingArtists, Mode=OneWay}" />
                 </dxlc:LayoutItem>
-                <dxlc:LayoutItem Label="{Binding Composers, Source={StaticResource ResourceProvider}}">
-                    <dxe:TextEdit EditValue="{Binding Composers, Mode=OneWay}" />
+				<dxlc:LayoutItem Label="{Binding Composers, Source={StaticResource ResourceProvider}}">
+					<dxe:TextEdit EditValue="{Binding MediaProperties.Composers, Mode=OneWay}" />
                 </dxlc:LayoutItem>
-                <dxlc:LayoutItem Label="{Binding Year, Source={StaticResource ResourceProvider}}">
-                    <dxe:TextEdit EditValue="{Binding Year, Mode=OneWay}" />
+				<dxlc:LayoutItem Label="{Binding Year, Source={StaticResource ResourceProvider}}">
+					<dxe:TextEdit EditValue="{Binding MediaProperties.Year, Mode=OneWay}" />
                 </dxlc:LayoutItem>
-                <dxlc:LayoutItem Label="{Binding Track, Source={StaticResource ResourceProvider}}">
-                    <dxe:TextEdit EditValue="{Binding Track, Mode=OneWay}" />
-                </dxlc:LayoutItem>
-                <dxlc:LayoutItem Label="{Binding TrackCount, Source={StaticResource ResourceProvider}}">
-                    <dxe:TextEdit EditValue="{Binding TrackCount, Mode=OneWay}" />
-                </dxlc:LayoutItem>
-            </dxlc:LayoutGroup>
+				<dxlc:LayoutItem Label="{Binding Track, Source={StaticResource ResourceProvider}}">
+					<dxe:TextEdit EditValue="{Binding MediaProperties.Track, Mode=OneWay}" />
+				</dxlc:LayoutItem>
+			</dxlc:LayoutGroup>
         </dxlc:LayoutGroup>
 
     </dxlc:LayoutGroup>

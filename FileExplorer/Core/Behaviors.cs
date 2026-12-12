@@ -255,7 +255,76 @@ namespace FileExplorer.Core
         } 
     }
 
-    public class SortOrderOnHeaderClickBehavior : Behavior<GridDataViewBase>
+    public class FileModelExtendedPropertyBehavior : Behavior<GridControl>
+    {
+		protected override void OnAttached()
+		{
+			base.OnAttached();
+			AssociatedObject.CustomUnboundColumnData += AssociatedObject_CustomUnboundColumnData;
+		}
+
+		private void AssociatedObject_CustomUnboundColumnData(object sender, GridColumnDataEventArgs e)
+		{
+			if (e.IsGetData)
+            {
+				FileModel fileModel = AssociatedObject.GetRowByListIndex(e.ListSourceRowIndex) as FileModel;
+                if (fileModel?.IsMedia != true)
+                {
+                    e.Value = null;
+                    return;
+                }
+
+				if (PropertyStore.ContainsKey(fileModel.FullPath))
+                {
+					BackgroundTask backgroundTask = PropertyStore[fileModel.FullPath];
+                    if (!backgroundTask.IsCompleted)
+					{
+						e.Value = null;
+						return;
+					}
+
+					if (backgroundTask.Properties.ContainsKey(e.Column.FieldName))
+                    {
+                        e.Value = backgroundTask.Properties[e.Column.FieldName];
+						return;
+                    }
+				}
+
+				PropertyStore[fileModel.FullPath] = new BackgroundTask();
+				GetPropertiesAsync(e.ListSourceRowIndex, fileModel);
+			}
+		}
+
+        private async void GetPropertiesAsync(int listIndex, FileModel fileModel)
+        {
+			IEnumerable<string> fields = AssociatedObject.Columns.Where(x => x.Visible && x.UnboundDataType != typeof(void)).Select(x => x.FieldName).ToList();
+			MediaType mediaType = fileModel.IsImage ? MediaType.Image : MediaType.Audio | MediaType.Video;
+
+			Dictionary<string, object> result = await StaTaskRunner.RunAsync(() => Utilities.GetMediaFileProperties(fileModel.FullPath, mediaType, fields));
+            PropertyStore[fileModel.FullPath] = new BackgroundTask(result);
+            
+            int rowHandle = AssociatedObject.GetRowHandleByListIndex(listIndex);
+			AssociatedObject.RefreshRow(rowHandle);
+		}
+
+        private static readonly Dictionary<string, BackgroundTask> PropertyStore = new Dictionary<string, BackgroundTask>();
+
+        private class BackgroundTask
+        {
+			public bool IsCompleted { get; }
+            public Dictionary<string, object> Properties { get; }
+
+            public BackgroundTask() { }
+            
+            public BackgroundTask(Dictionary<string, object> properties) 
+            {
+                IsCompleted = true;
+                Properties = properties;
+            }
+		}
+	}
+
+	public class SortOrderOnHeaderClickBehavior : Behavior<GridDataViewBase>
     {
         protected override void OnAttached()
         {

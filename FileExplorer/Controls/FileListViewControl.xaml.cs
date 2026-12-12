@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -92,23 +91,6 @@ namespace FileExplorer.Controls
         {
             InitializeComponent();
 
-			DependencyPropertyDescriptor descriptor = DependencyPropertyDescriptor.FromProperty(BaseColumn.VisibleProperty, typeof(GridColumn));
-            descriptor.AddValueChanged(Columns[nameof(FileModel.Width)], OnColumnVisibleChanged);
-			descriptor.AddValueChanged(Columns[nameof(FileModel.Height)], OnColumnVisibleChanged);
-			descriptor.AddValueChanged(Columns[nameof(FileModel.Duration)], OnColumnVisibleChanged);
-			descriptor.AddValueChanged(Columns[nameof(FileModel.AudioBitrate)], OnColumnVisibleChanged);
-			descriptor.AddValueChanged(Columns[nameof(FileModel.AudioChannels)], OnColumnVisibleChanged);
-			descriptor.AddValueChanged(Columns[nameof(FileModel.AudioSampleRate)], OnColumnVisibleChanged);
-			descriptor.AddValueChanged(Columns[nameof(FileModel.Album)], OnColumnVisibleChanged);
-			descriptor.AddValueChanged(Columns[nameof(FileModel.Title)], OnColumnVisibleChanged);
-			descriptor.AddValueChanged(Columns[nameof(FileModel.Genre)], OnColumnVisibleChanged);
-			descriptor.AddValueChanged(Columns[nameof(FileModel.AlbumArtists)], OnColumnVisibleChanged);
-			descriptor.AddValueChanged(Columns[nameof(FileModel.ContributingArtists)], OnColumnVisibleChanged);
-			descriptor.AddValueChanged(Columns[nameof(FileModel.Composers)], OnColumnVisibleChanged);
-			descriptor.AddValueChanged(Columns[nameof(FileModel.Year)], OnColumnVisibleChanged);
-			descriptor.AddValueChanged(Columns[nameof(FileModel.Track)], OnColumnVisibleChanged);
-			descriptor.AddValueChanged(Columns[nameof(FileModel.TrackCount)], OnColumnVisibleChanged);
-
 			Loaded += (s, e) =>
             {
                 if (DefaultLayoutStream == null)
@@ -145,7 +127,7 @@ namespace FileExplorer.Controls
                 this.NaturalSort(e, LocalSettings.UnifiedSorting);
             };
 
-            ClickTimer = new DispatcherTimer();
+			ClickTimer = new DispatcherTimer();
             ClickTimer.Interval = TimeSpan.FromMilliseconds(SystemInformation.DoubleClickTime);
             ClickTimer.Tick += (s, e) =>
             {
@@ -487,23 +469,6 @@ namespace FileExplorer.Controls
             OldClickedItem = null;
             NewClickedItem = null;
         }
-
-		private static void OnColumnVisibleChanged(object sender, EventArgs e)
-		{
-			if (sender is GridColumn column)
-			{
-				if (column.Visible)
-                {
-                    if (String.IsNullOrEmpty(column.FieldName))
-                        column.FieldName = column.SortFieldName;
-				}
-                else
-                {
-					column.SortFieldName = column.FieldName;
-					column.FieldName = null;
-                }
-			}
-		}
 
 		private static void OnCurrentFolderPathChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {

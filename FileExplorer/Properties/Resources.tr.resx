@@ -809,8 +809,8 @@ Kaydırma sırasında, dosyalar ve klasörler arka planda yüklenirken bulanıkl
   <data name="Track" xml:space="preserve">
     <value>Parça</value>
   </data>
-  <data name="TrackCount" xml:space="preserve">
-    <value>Parça Sayısı</value>
+  <data name="FrameRate" xml:space="preserve">
+    <value>Kare Hızı</value>
   </data>
   <data name="Width" xml:space="preserve">
     <value>Genişlik</value>

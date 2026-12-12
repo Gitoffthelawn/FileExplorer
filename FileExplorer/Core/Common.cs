@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System;
+using System.ComponentModel.DataAnnotations;
 using DevExpress.Mvvm.DataAnnotations;
 
 namespace FileExplorer.Core
@@ -201,5 +202,14 @@ namespace FileExplorer.Core
         ReadyToInstall,
         Cancelled,
         Failed
+    }
+
+    [Flags]
+    public enum MediaType
+    {
+        None = 0,
+        Image = 1,
+        Audio = 2,
+        Video = 4
     }
 }

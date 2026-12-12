@@ -28,7 +28,6 @@
 	<PackageReference Include="NLog" Version="6.2.2" />
     <PackageReference Include="Onova" Version="2.6.13" />
 	<PackageReference Include="PhotoSauce.MagicScaler" Version="0.15.0" />
-	<PackageReference Include="TagLibSharp" Version="2.3.0" />
     <PackageReference Include="Vanara.Core" Version="5.0.7" />
     <PackageReference Include="Vanara.PInvoke.ComCtl32" Version="5.0.7" />
     <PackageReference Include="Vanara.PInvoke.Shell32" Version="5.0.7" />

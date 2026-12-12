@@ -36,21 +36,21 @@
         <dxg:GridColumn FieldName="DateCreated" Header="{Binding DateCreated, Source={StaticResource ResourceProvider}}" Visible="False" />
         <dxg:GridColumn FieldName="DateModified" Header="{Binding DateModified, Source={StaticResource ResourceProvider}}" Visible="False" />
         <dxg:GridColumn FieldName="DateAccessed" Header="{Binding DateAccessed, Source={StaticResource ResourceProvider}}" Visible="False" />
-        <dxg:GridColumn FieldName="Width" Header="{Binding FrameWidth, Source={StaticResource ResourceProvider}}" Visible="False" />
-        <dxg:GridColumn FieldName="Height" Header="{Binding FrameHeight, Source={StaticResource ResourceProvider}}" Visible="False" />
-        <dxg:GridColumn FieldName="Duration" Header="{Binding Duration, Source={StaticResource ResourceProvider}}" Visible="False" />
-        <dxg:GridColumn FieldName="AudioBitrate" Header="{Binding AudioBitrate, Source={StaticResource ResourceProvider}}" Visible="False" />
-        <dxg:GridColumn FieldName="AudioChannels" Header="{Binding AudioChannels, Source={StaticResource ResourceProvider}}" Visible="False" />
-        <dxg:GridColumn FieldName="AudioSampleRate" Header="{Binding AudioSampleRate, Source={StaticResource ResourceProvider}}" Visible="False" />
-        <dxg:GridColumn FieldName="Album" Header="{Binding Album, Source={StaticResource ResourceProvider}}" Visible="False" />
-        <dxg:GridColumn FieldName="Title" Header="{Binding Title, Source={StaticResource ResourceProvider}}" Visible="False" />
-        <dxg:GridColumn FieldName="Genre" Header="{Binding Genre, Source={StaticResource ResourceProvider}}" Visible="False" />
-        <dxg:GridColumn FieldName="AlbumArtists" Header="{Binding AlbumArtists, Source={StaticResource ResourceProvider}}" Visible="False" />
-        <dxg:GridColumn FieldName="ContributingArtists" Header="{Binding ContributingArtists, Source={StaticResource ResourceProvider}}" Visible="False" />
-        <dxg:GridColumn FieldName="Composers" Header="{Binding Composers, Source={StaticResource ResourceProvider}}" Visible="False" />
-        <dxg:GridColumn FieldName="Year" Header="{Binding Year, Source={StaticResource ResourceProvider}}" Visible="False" />
-        <dxg:GridColumn FieldName="Track" Header="{Binding Track, Source={StaticResource ResourceProvider}}" Visible="False" />
-        <dxg:GridColumn FieldName="TrackCount" Header="{Binding TrackCount, Source={StaticResource ResourceProvider}}" Visible="False" />
-    </dxg:GridControl.Columns>
+		<dxg:GridColumn FieldName="Width" UnboundType="Integer" Header="{Binding FrameWidth, Source={StaticResource ResourceProvider}}" Visible="False" />
+		<dxg:GridColumn FieldName="Height" UnboundType="Integer" Header="{Binding FrameHeight, Source={StaticResource ResourceProvider}}" Visible="False" />
+		<dxg:GridColumn FieldName="Duration" UnboundType="String" Header="{Binding Duration, Source={StaticResource ResourceProvider}}" Visible="False" />
+		<dxg:GridColumn FieldName="FrameRate" UnboundType="Integer" Header="{Binding FrameRate, Source={StaticResource ResourceProvider}}" Visible="False" />
+		<dxg:GridColumn FieldName="AudioBitrate" UnboundType="Integer" Header="{Binding AudioBitrate, Source={StaticResource ResourceProvider}}" Visible="False" />
+		<dxg:GridColumn FieldName="AudioChannels" UnboundType="Integer" Header="{Binding AudioChannels, Source={StaticResource ResourceProvider}}" Visible="False" />
+		<dxg:GridColumn FieldName="AudioSampleRate" UnboundType="Integer" Header="{Binding AudioSampleRate, Source={StaticResource ResourceProvider}}" Visible="False" />
+		<dxg:GridColumn FieldName="Album" UnboundType="String" Header="{Binding Album, Source={StaticResource ResourceProvider}}" Visible="False" />
+		<dxg:GridColumn FieldName="Title" UnboundType="String" Header="{Binding Title, Source={StaticResource ResourceProvider}}" Visible="False" />
+		<dxg:GridColumn FieldName="Genre" UnboundType="String" Header="{Binding Genre, Source={StaticResource ResourceProvider}}" Visible="False" />
+		<dxg:GridColumn FieldName="AlbumArtists" UnboundType="String" Header="{Binding AlbumArtists, Source={StaticResource ResourceProvider}}" Visible="False" />
+		<dxg:GridColumn FieldName="ContributingArtists" UnboundType="String" Header="{Binding ContributingArtists, Source={StaticResource ResourceProvider}}" Visible="False" />
+		<dxg:GridColumn FieldName="Composers" UnboundType="String" Header="{Binding Composers, Source={StaticResource ResourceProvider}}" Visible="False" />
+		<dxg:GridColumn FieldName="Year" UnboundType="Integer" Header="{Binding Year, Source={StaticResource ResourceProvider}}" Visible="False" />
+		<dxg:GridColumn FieldName="Track" UnboundType="Integer" Header="{Binding Track, Source={StaticResource ResourceProvider}}" Visible="False" />
+	</dxg:GridControl.Columns>
 
 </dxg:GridControl>

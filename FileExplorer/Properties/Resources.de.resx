@@ -809,8 +809,8 @@ Beim Scrollen wird der Unschärfeeffekt angezeigt, während Dateien und Ordner i
   <data name="Track" xml:space="preserve">
     <value>Musikspur</value>
   </data>
-  <data name="TrackCount" xml:space="preserve">
-    <value>Anzahl der Musikspur</value>
+  <data name="FrameRate" xml:space="preserve">
+    <value>Bildrate</value>
   </data>
   <data name="Width" xml:space="preserve">
     <value>Breite</value>

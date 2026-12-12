@@ -2,8 +2,11 @@
 using System.Threading.Tasks;
 using DevExpress.Mvvm;
 using FileExplorer.Common;
-using FileExplorer.Extension.VideoPreview.Common;
-using TagLib;
+using Vanara.PInvoke;
+using Vanara.Windows.Shell;
+using static Vanara.PInvoke.Gdi32;
+using static Vanara.PInvoke.Ole32;
+using static Vanara.PInvoke.ShlwApi;
 
 namespace FileExplorer.Extension.VideoPreview.ViewModel
 {
@@ -79,43 +82,39 @@ namespace FileExplorer.Extension.VideoPreview.ViewModel
 		{
 			FilePath = filePath;
 			Position = 0;
-			Duration = 0;			
+			Duration = 0;
 
-			File mediaInfo = null;
-			bool isVideo, isAudio;
-			try
+			ThumbnailImage = null;
+			AudioAlbumImage = null;
+
+			bool isVideo = false, isAudio = false;
+			using (ShellItem shellItem = new ShellItem(filePath))
 			{
-				mediaInfo = File.Create(filePath);
-
-				isVideo = mediaInfo.Properties?.MediaTypes.HasFlag(MediaTypes.Video) == true;
-				isAudio = mediaInfo.Properties?.MediaTypes.HasFlag(MediaTypes.Audio) == true;
-
-				if (isVideo || isAudio)
-					Duration = mediaInfo.Properties.Duration.TotalSeconds;
-			}
-			catch
-			{
-				using (VideoMetadata videoMetadata = new VideoMetadata(filePath))
+				if (shellItem.Properties.TryGetValue(PROPERTYKEY.System.Media.Duration, out ulong duration))
 				{
-					await videoMetadata.Read();
-
-					isAudio = false;
-					isVideo = videoMetadata.HasVideo;
-
-					if (isVideo)
-						Duration = videoMetadata.Duration;
+					TimeSpan timeSpan = TimeSpan.FromTicks((long)duration);
+					Duration = timeSpan.TotalSeconds;
 				}
-			}				
 
-			if (isAudio && !isVideo && mediaInfo?.Tag != null && mediaInfo.Tag.Pictures?.Length > 0)
-				AudioAlbumImage = mediaInfo.Tag.Pictures[0].Data.Data;
-			else
-				AudioAlbumImage = null;
+				if (shellItem.Properties.TryGetValue(PROPERTYKEY.System.PerceivedType, out int perceivedType))
+				{
+					isVideo = perceivedType == (int)PERCEIVED.PERCEIVED_TYPE_VIDEO;
+					isAudio = perceivedType == (int)PERCEIVED.PERCEIVED_TYPE_AUDIO;
+
+					if (isAudio)
+					{
+						using (SafeHBITMAP safeBitmap = shellItem.GetImage(new SIZE(300, 300), ShellItemGetImageOptions.ThumbnailOnly | ShellItemGetImageOptions.BiggerSizeOk))
+						{
+							if (safeBitmap != SafeHBITMAP.Null)
+								AudioAlbumImage = safeBitmap.ToBitmapSource();
+						}
+					}
+				}
+			}
 
 			if (VideoPreviewSettings.Default.LoadBehavior != LoadBehavior.None)
 				Load();
-
-			ThumbnailImage = null;
+			
 			if (VideoPreviewSettings.Default.ShowThumbnails && isVideo)
 				await GenerateThumbnails(filePath);
 		}

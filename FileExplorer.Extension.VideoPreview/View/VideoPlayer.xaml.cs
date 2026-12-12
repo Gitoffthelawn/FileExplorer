@@ -25,6 +25,7 @@ namespace FileExplorer.Extension.VideoPreview.View
             {
                 if (message.OldSettings.UseDirectShow != VideoPreviewSettings.Default.UseDirectShow)
                 {
+                    await UnloadFile();
                     InitializeDataContext();
 
                     if (File.Exists(FilePath))

@@ -809,8 +809,8 @@
   <data name="Track" xml:space="preserve">
     <value>曲目</value>
   </data>
-  <data name="TrackCount" xml:space="preserve">
-    <value>曲目數</value>
+  <data name="FrameRate" xml:space="preserve">
+    <value>影格率</value>
   </data>
   <data name="Width" xml:space="preserve">
     <value>寬度</value>
